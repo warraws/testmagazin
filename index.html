@@ -309,6 +309,20 @@
       gap: 22px;
     }
 
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -739,14 +753,7 @@
             <h2 class="section-title">Каталог кроссовок</h2>
             <p style="color: var(--muted); font-size: 0.92rem;">Выбери размер EU в карточке и добавь пару в корзину</p>
           </div>
-          <div class="filters" id="filters">
-            <button class="filter-btn active" data-brand="all">Все бренды</button>
-            <button class="filter-btn" data-brand="Nike">Nike</button>
-            <button class="filter-btn" data-brand="Jordan">Jordan</button>
-            <button class="filter-btn" data-brand="New Balance">New Balance</button>
-            <button class="filter-btn" data-brand="adidas">adidas</button>
-            <button class="filter-btn" data-brand="ASICS">ASICS</button>
-          </div>
+          <div class="filters" id="filters"></div>
         </div>
 
         <div class="grid" id="catalogGrid"></div>
@@ -832,6 +839,14 @@
     const selectedSizes = {};
     let cart = JSON.parse(localStorage.getItem("step_archive_cart") || "[]");
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function normalizeSizes(rawSizes) {
       if (Array.isArray(rawSizes)) return rawSizes.filter(Boolean);
       const parts = String(rawSizes || "")
@@ -857,6 +872,34 @@
       };
     }
 
+    function renderFilters() {
+      const filtersEl = document.getElementById("filters");
+      const seenLower = new Set();
+      const brands = [];
+
+      sneakers.forEach(item => {
+        const b = String(item.brand || "").trim();
+        if (!b) return;
+        const key = b.toLowerCase();
+        if (!seenLower.has(key)) {
+          seenLower.add(key);
+          brands.push(b);
+        }
+      });
+
+      if (activeBrand !== "all" && !seenLower.has(activeBrand.toLowerCase())) {
+        activeBrand = "all";
+      }
+
+      const allBtn = `<button type="button" class="filter-btn ${activeBrand === "all" ? "active" : ""}" data-brand="all">Все бренды</button>`;
+      const brandBtns = brands.map(b => {
+        const isActive = activeBrand.toLowerCase() === b.toLowerCase();
+        return `<button type="button" class="filter-btn ${isActive ? "active" : ""}" data-brand="${escapeHtml(b)}">${escapeHtml(b)}</button>`;
+      }).join("");
+
+      filtersEl.innerHTML = allBtn + brandBtns;
+    }
+
     async function loadCatalogFromSheet() {
       try {
         const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=catalog&t=${Date.now()}`);
@@ -874,6 +917,7 @@
               selectedSizes[s.id] = s.sizes[0];
             }
           });
+          renderFilters();
           renderCatalog(activeBrand);
         }
       } catch (err) {
@@ -911,6 +955,24 @@
         ? sneakers
         : sneakers.filter(s => s.brand.toLowerCase() === brandFilter.toLowerCase());
 
+      if (!items.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div>По выбранному фильтру пока нет кроссовок.</div>
+            <button type="button" class="btn btn-outline" id="resetBrandBtn">Показать все бренды</button>
+          </div>
+        `;
+        const resetBtn = document.getElementById("resetBrandBtn");
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            activeBrand = "all";
+            renderFilters();
+            renderCatalog("all");
+          };
+        }
+        return;
+      }
+
       items.forEach(item => {
         if (!selectedSizes[item.id]) selectedSizes[item.id] = item.sizes[0];
 
@@ -919,29 +981,29 @@
 
         const sizeButtons = item.sizes.map(sz => {
           const active = selectedSizes[item.id] === sz ? "active" : "";
-          return `<button type="button" class="sz-btn ${active}" data-id="${item.id}" data-size="${sz}">${sz}</button>`;
+          return `<button type="button" class="sz-btn ${active}" data-id="${escapeHtml(item.id)}" data-size="${escapeHtml(sz)}">${escapeHtml(sz)}</button>`;
         }).join("");
 
         card.innerHTML = `
           <div class="card-visual">
-            <span class="tag-left">${item.sku}</span>
-            <span class="tag-right">${item.status || "В наличии"}</span>
+            <span class="tag-left">${escapeHtml(item.sku)}</span>
+            <span class="tag-right">${escapeHtml(item.status || "В наличии")}</span>
             <img
               class="card-photo"
-              src="${item.img}"
-              alt="${item.name}"
-              style="object-position: ${item.pos || 'center'};"
+              src="${escapeHtml(item.img)}"
+              alt="${escapeHtml(item.name)}"
+              style="object-position: ${escapeHtml(item.pos || "center")};"
               loading="lazy"
             />
           </div>
           <div class="card-body">
-            <div class="card-brand">${item.brand}</div>
-            <h3 class="card-title">${item.name}</h3>
+            <div class="card-brand">${escapeHtml(item.brand)}</div>
+            <h3 class="card-title">${escapeHtml(item.name)}</h3>
             <div class="card-sub">Выбери размер EU:</div>
             <div class="size-selector">${sizeButtons}</div>
             <div class="card-footer">
               <div class="price">${formatPrice(item.price)}</div>
-              <button type="button" class="btn btn-primary add-cart-btn" data-id="${item.id}">В корзину</button>
+              <button type="button" class="btn btn-primary add-cart-btn" data-id="${escapeHtml(item.id)}">В корзину</button>
             </div>
           </div>
         `;
@@ -985,9 +1047,9 @@
 
     document.getElementById("filters").addEventListener("click", (e) => {
       if (!e.target.matches(".filter-btn")) return;
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      renderCatalog(e.target.dataset.brand);
+      activeBrand = e.target.dataset.brand;
+      renderFilters();
+      renderCatalog(activeBrand);
     });
 
     function renderDrawer() {
@@ -1009,8 +1071,8 @@
       const itemsHtml = cart.map((item, idx) => `
         <div class="cart-item">
           <div class="cart-item-info">
-            <h4>${item.name}</h4>
-            <span>Размер: ${item.size} • ${formatPrice(item.price)}</span>
+            <h4>${escapeHtml(item.name)}</h4>
+            <span>Размер: ${escapeHtml(item.size)} • ${formatPrice(item.price)}</span>
           </div>
           <div class="qty-controls">
             <button type="button" class="qty-btn" data-action="dec" data-idx="${idx}">−</button>
@@ -1118,10 +1180,10 @@
           <div class="order-success">
             <h4>Заказ #${orderNum} успешно оформлен!</h4>
             <p style="color: var(--text); font-size: 0.92rem; margin-bottom: 10px;">
-              Спасибо, <strong>${name}</strong>. Менеджер свяжется по номеру <strong>${phone}</strong> в течение 10 минут для подтверждения.
+              Спасибо, <strong>${escapeHtml(name)}</strong>. Менеджер свяжется по номеру <strong>${escapeHtml(phone)}</strong> в течение 10 минут для подтверждения.
             </p>
             <p style="color: var(--muted); font-size: 0.84rem; margin-bottom: 16px;">
-              Сумма заказа: ${formatPrice(total)} • ${delivery}
+              Сумма заказа: ${formatPrice(total)} • ${escapeHtml(delivery)}
             </p>
             <button type="button" class="btn btn-primary" id="doneOrderBtn" style="width:100%;">Вернуться в магазин</button>
           </div>
@@ -1147,6 +1209,7 @@
     });
 
     updateCartBadge();
+    renderFilters();
     renderCatalog();
     loadCatalogFromSheet();
   </script>
