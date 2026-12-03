@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админка каталога — STEP ARCHIVE</title>
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --card: #16161a;
+      --card-2: #1d1d22;
+      --border: #2b2b33;
+      --text: #f4f4f6;
+      --muted: #9a9aa6;
+      --accent: #ff5a1f;
+      --accent-hover: #e14912;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .login-box {
+      max-width: 380px;
+      margin: 60px auto;
+    }
+
+    input, select, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      border-color: #444452;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .grid-add {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .items-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 76px 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .thumb {
+      width: 76px;
+      height: 76px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #111114;
+      border: 1px solid var(--border);
+    }
+
+    .item-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 120px;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    .ok { color: var(--ok); }
+    .err { color: #f87171; }
+
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 680px) {
+      .item-card {
+        grid-template-columns: 1fr;
+      }
+      .thumb {
+        width: 100%;
+        height: 170px;
+      }
+      .item-actions {
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <span class="badge">SA</span>
+        <span>STEP ARCHIVE — УПРАВЛЕНИЕ КАТАЛОГОМ</span>
+      </div>
+      <div class="row-flex">
+        <a href="./index.html" style="color: var(--muted); text-decoration: none; font-size: 14px;">← На витрину</a>
+        <button id="logoutBtn" class="secondary" style="display: none;">Выйти</button>
+      </div>
+    </div>
+
+    <div id="loginView" class="panel login-box">
+      <h2>Вход в админку</h2>
+      <p class="muted">Введите PIN-код, указанный в Google Apps Script.</p>
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="pinInput">PIN-код</label>
+        <input id="pinInput" type="password" placeholder="Например, 1234" autocomplete="off" />
+      </div>
+      <button id="loginBtn" style="width: 100%;">Войти</button>
+      <div id="loginMsg" class="status-msg"></div>
+    </div>
+
+    <div id="appView" style="display: none;">
+      <div class="panel">
+        <h2>Добавить товар в каталог</h2>
+        <div class="grid-add">
+          <div class="field">
+            <label for="newBrand">Бренд</label>
+            <input id="newBrand" type="text" placeholder="Nike" />
+          </div>
+          <div class="field">
+            <label for="newName">Название модели</label>
+            <input id="newName" type="text" placeholder="Air Force 1 '07" />
+          </div>
+          <div class="field">
+            <label for="newPrice">Цена (₸)</label>
+            <input id="newPrice" type="number" placeholder="54000" />
+          </div>
+          <div class="field">
+            <label for="newStatus">Статус</label>
+            <select id="newStatus">
+              <option value="В наличии">В наличии</option>
+              <option value="Мало">Мало</option>
+              <option value="Под заказ">Под заказ</option>
+              <option value="Скрыт">Скрыт</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newSizes">Размеры</label>
+            <input id="newSizes" type="text" placeholder="40, 41, 42, 43, 44" />
+          </div>
+          <div class="field">
+            <label for="newImage">URL картинки</label>
+            <input id="newImage" type="url" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="newNote">Заметка</label>
+            <input id="newNote" type="text" placeholder="Хит продаж" />
+          </div>
+          <div class="field">
+            <button id="addBtn" style="width: 100%;">+ Добавить</button>
+          </div>
+        </div>
+        <div id="addMsg" class="status-msg"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row-flex" style="justify-content: space-between; margin-bottom: 14px;">
+          <h2 style="margin: 0;">Товары из таблицы Catalog</h2>
+          <button id="refreshBtn" class="secondary">Обновить список</button>
+        </div>
+        <div id="itemsList" class="items-list">
+          <div class="muted">Загрузка каталога...</div>
+        </div>
+        <div id="listMsg" class="status-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtQM9EiX3HEj53CJUgl1rzywzhpesB1jVQuu8oxQmOv3oBA-Y6WJfLoDj0zmrpoO3C/exec";
+    const PIN_STORAGE_KEY = "step_archive_admin_pin";
+
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const pinInput = document.getElementById("pinInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginMsg = document.getElementById("loginMsg");
+    const itemsList = document.getElementById("itemsList");
+    const listMsg = document.getElementById("listMsg");
+    const addMsg = document.getElementById("addMsg");
+
+    function getPin() {
+      return sessionStorage.getItem(PIN_STORAGE_KEY) || "";
+    }
+
+    function setPin(pin) {
+      if (pin) {
+        sessionStorage.setItem(PIN_STORAGE_KEY, pin);
+      } else {
+        sessionStorage.removeItem(PIN_STORAGE_KEY);
+      }
+    }
+
+    function setMsg(el, text, isError = false) {
+      el.textContent = text;
+      el.className = "status-msg " + (isError ? "err" : "ok");
+    }
+
+    async function fetchCatalog() {
+      itemsList.innerHTML = '<div class="muted">Загрузка каталога...</div>';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=catalog&t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok) {
+          throw new Error(data.error || "Ошибка загрузки каталога");
+        }
+        renderItems(data.items || []);
+      } catch (err) {
+        itemsList.innerHTML = `<div class="err">Не удалось загрузить каталог: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function postAdmin(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          ...payload,
+          pin: getPin(),
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.error || "Ошибка сохранения");
+      }
+      return data;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderItems(items) {
+      if (!items.length) {
+        itemsList.innerHTML = '<div class="muted">В листе Catalog пока нет товаров.</div>';
+        return;
+      }
+
+      itemsList.innerHTML = items.map((item) => `
+        <div class="item-card" data-id="${escapeHtml(item.id)}">
+          <img class="thumb" src="${escapeHtml(item.image || "")}" alt="${escapeHtml(item.name)}" onerror="this.style.opacity='0.25'" />
+          <div class="item-fields">
+            <div class="field">
+              <label>ID</label>
+              <input type="text" value="${escapeHtml(item.id)}" disabled />
+            </div>
+            <div class="field">
+              <label>Бренд</label>
+              <input type="text" class="f-brand" value="${escapeHtml(item.brand)}" />
+            </div>
+            <div class="field">
+              <label>Название</label>
+              <input type="text" class="f-name" value="${escapeHtml(item.name)}" />
+            </div>
+            <div class="field">
+              <label>Цена (₸)</label>
+              <input type="number" class="f-price" value="${escapeHtml(item.price)}" />
+            </div>
+            <div class="field">
+              <label>Статус</label>
+              <select class="f-status">
+                ${["В наличии", "Мало", "Под заказ", "Скрыт"].map((st) =>
+                  `<option value="${st}" ${item.status === st ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label>Размеры</label>
+              <input type="text" class="f-sizes" value="${escapeHtml(item.sizes)}" />
+            </div>
+            <div class="field">
+              <label>URL картинки</label>
+              <input type="url" class="f-image" value="${escapeHtml(item.image)}" />
+            </div>
+            <div class="field">
+              <label>Заметка</label>
+              <input type="text" class="f-note" value="${escapeHtml(item.note)}" />
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="save-btn">Сохранить</button>
+            <button class="danger del-btn">Удалить</button>
+          </div>
+        </div>
+      `).join("");
+
+      itemsList.querySelectorAll(".save-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const card = btn.closest(".item-card");
+          const id = card.dataset.id;
+          const updatedItem = {
+            id,
+            brand: card.querySelector(".f-brand").value.trim(),
+            name: card.querySelector(".f-name").value.trim(),
+            price: Number(card.querySelector(".f-price").value || 0),
+            status: card.querySelector(".f-status").value,
+            sizes: card.querySelector(".f-sizes").value.trim(),
+            image: card.querySelector(".f-image").value.trim(),
+            note: card.querySelector(".f-note").value.trim(),
+          };
+
+          btn.disabled = true;
+          btn.textContent = "Сохраняем...";
+          try {
+            const data = await postAdmin({ action: "update", item: updatedItem });
+            renderItems(data.items || []);
+            setMsg(listMsg, `Сохранено: ${updatedItem.name} (${updatedItem.price} ₸, ${updatedItem.status})`);
+          } catch (err) {
+            setMsg(listMsg, err.message, true);
+            btn.disabled = false;
+            btn.textContent = "Сохранить";
+          }
+        });
+      });
+
+      itemsList.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const card = btn.closest(".item-card");
+          const id = card.dataset.id;
+          const name = card.querySelector(".f-name").value.trim();
+          if (!confirm(`Удалить позицию "${name || id}" из таблицы?`)) return;
+
+          btn.disabled = true;
+          try {
+            const data = await postAdmin({ action: "delete", id });
+            renderItems(data.items || []);
+            setMsg(listMsg, `Позиция "${name || id}" удалена.`);
+          } catch (err) {
+            setMsg(listMsg, err.message, true);
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function tryLogin(pin) {
+      if (!pin) {
+        setMsg(loginMsg, "Введите PIN-код", true);
+        return;
+      }
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Проверяем...";
+      setPin(pin);
+
+      try {
+        // Проверим PIN через пробный запрос добавления/обновления или сразу загрузим каталог
+        // Чтобы проверить PIN без лишних записей, сначала закинем товар или проверим в postAdmin
+        const res = await fetch(`${SCRIPT_URL}?action=catalog&t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Ошибка связи с таблицей");
+
+        loginView.style.display = "none";
+        appView.style.display = "block";
+        logoutBtn.style.display = "inline-block";
+        renderItems(data.items || []);
+        setMsg(loginMsg, "");
+      } catch (err) {
+        setPin("");
+        setMsg(loginMsg, err.message, true);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Войти";
+      }
+    }
+
+    loginBtn.addEventListener("click", () => tryLogin(pinInput.value.trim()));
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryLogin(pinInput.value.trim());
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      setPin("");
+      appView.style.display = "none";
+      loginView.style.display = "block";
+      logoutBtn.style.display = "none";
+      pinInput.value = "";
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      setMsg(listMsg, "");
+      fetchCatalog();
+    });
+
+    document.getElementById("addBtn").addEventListener("click", async () => {
+      const brand = document.getElementById("newBrand").value.trim();
+      const name = document.getElementById("newName").value.trim();
+      const price = Number(document.getElementById("newPrice").value || 0);
+      const status = document.getElementById("newStatus").value;
+      const sizes = document.getElementById("newSizes").value.trim();
+      const image = document.getElementById("newImage").value.trim();
+      const note = document.getElementById("newNote").value.trim();
+
+      if (!name) {
+        setMsg(addMsg, "Укажите название модели", true);
+        return;
+      }
+
+      const addBtn = document.getElementById("addBtn");
+      addBtn.disabled = true;
+      addBtn.textContent = "Добавляем...";
+      try {
+        const data = await postAdmin({
+          action: "add",
+          item: { brand, name, price, status, sizes, image, note },
+        });
+        renderItems(data.items || []);
+        setMsg(addMsg, `Товар "${name}" добавлен в таблицу Catalog.`);
+        document.getElementById("newBrand").value = "";
+        document.getElementById("newName").value = "";
+        document.getElementById("newPrice").value = "";
+        document.getElementById("newSizes").value = "";
+        document.getElementById("newImage").value = "";
+        document.getElementById("newNote").value = "";
+      } catch (err) {
+        setMsg(addMsg, err.message, true);
+      } finally {
+        addBtn.disabled = false;
+        addBtn.textContent = "+ Добавить";
+      }
+    });
+
+    if (getPin()) {
+      tryLogin(getPin());
+    }
+  </script>
+</body>
+</html>
