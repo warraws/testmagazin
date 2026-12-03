@@ -53,7 +53,6 @@
       padding: 0 20px;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -134,7 +133,6 @@
       border-radius: 999px;
     }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -170,7 +168,6 @@
       background: var(--surface-2);
     }
 
-    /* Hero */
     .hero {
       padding: 68px 0 54px;
       border-bottom: 1px solid var(--border);
@@ -261,7 +258,6 @@
       color: var(--muted);
     }
 
-    /* Catalog */
     .section {
       padding: 60px 0;
     }
@@ -448,7 +444,6 @@
       font-weight: 700;
     }
 
-    /* Perks */
     .perks {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -477,7 +472,6 @@
       font-size: 0.9rem;
     }
 
-    /* Cart Drawer */
     .drawer-overlay {
       position: fixed;
       inset: 0;
@@ -782,7 +776,6 @@
     </div>
   </footer>
 
-  <!-- Cart Drawer -->
   <div class="drawer-overlay" id="cartDrawer">
     <div class="drawer">
       <div class="drawer-head">
@@ -796,78 +789,100 @@
   <div class="toast" id="toast">Добавлено в корзину</div>
 
   <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw0zGmM3Vet34LqO9iF9z8tNTtAWp25-AoYcWd5kT_EDvEuC57He65xg6TMhWu6nCg3/exec";
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxtQM9EiX3HEj53CJUgl1rzywzhpesB1jVQuu8oxQmOv3oBA-Y6WJfLoDj0zmrpoO3C/exec";
 
-    const sneakers = [
+    const fallbackSneakers = [
       {
-        id: 1,
+        id: "snk-01",
         brand: "Nike",
         name: "Nike Dunk Low Retro 'Panda'",
         sku: "DD1391-100",
         img: "./image/203136.jpg",
         pos: "center",
         price: 68000,
+        status: "В наличии",
         sizes: ["40 EU", "41 EU", "42 EU", "43 EU"]
       },
       {
-        id: 2,
+        id: "snk-02",
         brand: "Jordan",
         name: "Air Jordan 4 Retro 'Black Cat'",
         sku: "CU1110-010",
         img: "./image/https___hypebeast.com_image_2019_12_air-jordan-4-black-cat-2020-close-look-2.avif",
         pos: "center",
         price: 165000,
+        status: "В наличии",
         sizes: ["41 EU", "42 EU", "42.5 EU", "44 EU"]
       },
       {
-        id: 3,
+        id: "snk-03",
         brand: "New Balance",
         name: "New Balance 9060 'Castlerock'",
         sku: "U9060GRY",
         img: "./image/footwear_new-balance_9060_U90603VF.view_1_1200x1200.webp",
         pos: "center",
         price: 89000,
+        status: "В наличии",
         sizes: ["40 EU", "41.5 EU", "42 EU", "43 EU"]
-      },
-      {
-        id: 4,
-        brand: "adidas",
-        name: "adidas Samba OG 'Core Black'",
-        sku: "B75807",
-        img: "./image/0txxin89uym38pts8g78xxmfl6r2stqg.jpg",
-        pos: "center 80%",
-        price: 64000,
-        sizes: ["39 EU", "40 EU", "41 EU", "42 EU", "43 EU"]
-      },
-      {
-        id: 5,
-        brand: "ASICS",
-        name: "ASICS Gel-Kayano 14 'Cream Black'",
-        sku: "1201A019-108",
-        img: "./image/1819273-thickbox.jpg",
-        pos: "center",
-        price: 94000,
-        sizes: ["41 EU", "42 EU", "43 EU", "44 EU"]
-      },
-      {
-        id: 6,
-        brand: "Nike",
-        name: "Nike Air Force 1 '07 Triple Black",
-        sku: "CW2288-001",
-        img: "./image/9o5wwssyh7mcrgge6a4zjkv7zs02cexc.webp",
-        pos: "center",
-        price: 62000,
-        sizes: ["40 EU", "41 EU", "42 EU", "43 EU", "44.5 EU"]
       }
     ];
 
+    let sneakers = [...fallbackSneakers];
+    let activeBrand = "all";
     const selectedSizes = {};
-    sneakers.forEach(s => { selectedSizes[s.id] = s.sizes[0]; });
-
     let cart = JSON.parse(localStorage.getItem("step_archive_cart") || "[]");
 
+    function normalizeSizes(rawSizes) {
+      if (Array.isArray(rawSizes)) return rawSizes.filter(Boolean);
+      const parts = String(rawSizes || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (!parts.length) return ["41 EU", "42 EU", "43 EU"];
+      return parts.map(sz => /eu/i.test(sz) ? sz : `${sz} EU`);
+    }
+
+    function mapSheetItem(row, idx) {
+      const sizes = normalizeSizes(row.sizes);
+      return {
+        id: String(row.id || `sheet-${idx + 1}`),
+        brand: String(row.brand || "Other").trim(),
+        name: String(row.name || "Модель").trim(),
+        sku: String(row.note || row.id || `SKU-${idx + 1}`).trim(),
+        img: String(row.image || "").trim() || "./image/203136.jpg",
+        pos: "center",
+        price: Number(row.price || 0),
+        status: String(row.status || "В наличии").trim(),
+        sizes
+      };
+    }
+
+    async function loadCatalogFromSheet() {
+      try {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=catalog&t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.items)) return;
+
+        const visibleItems = data.items
+          .filter(item => String(item.status || "").trim().toLowerCase() !== "скрыт")
+          .map((item, idx) => mapSheetItem(item, idx));
+
+        if (visibleItems.length) {
+          sneakers = visibleItems;
+          sneakers.forEach(s => {
+            if (!selectedSizes[s.id] || !s.sizes.includes(selectedSizes[s.id])) {
+              selectedSizes[s.id] = s.sizes[0];
+            }
+          });
+          renderCatalog(activeBrand);
+        }
+      } catch (err) {
+        console.warn("Используем резервный список товаров:", err);
+      }
+    }
+
     function formatPrice(num) {
-      return num.toLocaleString("ru-RU") + " ₸";
+      return Number(num || 0).toLocaleString("ru-RU") + " ₸";
     }
 
     function saveCart() {
@@ -889,11 +904,16 @@
     }
 
     function renderCatalog(brandFilter = "all") {
+      activeBrand = brandFilter;
       const grid = document.getElementById("catalogGrid");
       grid.innerHTML = "";
-      const items = brandFilter === "all" ? sneakers : sneakers.filter(s => s.brand === brandFilter);
+      const items = brandFilter === "all"
+        ? sneakers
+        : sneakers.filter(s => s.brand.toLowerCase() === brandFilter.toLowerCase());
 
       items.forEach(item => {
+        if (!selectedSizes[item.id]) selectedSizes[item.id] = item.sizes[0];
+
         const card = document.createElement("article");
         card.className = "card";
 
@@ -905,7 +925,7 @@
         card.innerHTML = `
           <div class="card-visual">
             <span class="tag-left">${item.sku}</span>
-            <span class="tag-right">В наличии</span>
+            <span class="tag-right">${item.status || "В наличии"}</span>
             <img
               class="card-photo"
               src="${item.img}"
@@ -931,7 +951,7 @@
 
     document.getElementById("catalogGrid").addEventListener("click", (e) => {
       if (e.target.matches(".sz-btn")) {
-        const id = Number(e.target.dataset.id);
+        const id = e.target.dataset.id;
         const size = e.target.dataset.size;
         selectedSizes[id] = size;
         const parent = e.target.parentElement;
@@ -940,10 +960,11 @@
       }
 
       if (e.target.matches(".add-cart-btn")) {
-        const id = Number(e.target.dataset.id);
-        const product = sneakers.find(s => s.id === id);
+        const id = e.target.dataset.id;
+        const product = sneakers.find(s => String(s.id) === String(id));
+        if (!product) return;
         const size = selectedSizes[id];
-        const existing = cart.find(c => c.id === id && c.size === size);
+        const existing = cart.find(c => String(c.id) === String(id) && c.size === size);
 
         if (existing) {
           existing.qty += 1;
@@ -1127,6 +1148,7 @@
 
     updateCartBadge();
     renderCatalog();
+    loadCatalogFromSheet();
   </script>
 </body>
 </html>
