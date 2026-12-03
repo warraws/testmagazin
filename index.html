@@ -802,39 +802,29 @@
       {
         id: "snk-01",
         brand: "Nike",
-        name: "Nike Dunk Low Retro 'Panda'",
-        sku: "DD1391-100",
-        img: "./image/203136.jpg",
+        name: "Air Force 1 '07",
+        sku: "Хит",
+        img: "./image/9o5wwssyh7mcrgge6a4zjkv7zs02cexc.webp",
         pos: "center",
-        price: 68000,
+        price: 54000,
         status: "В наличии",
-        sizes: ["40 EU", "41 EU", "42 EU", "43 EU"]
+        sizes: ["40 EU", "41 EU", "42 EU", "43 EU", "44 EU"]
       },
       {
         id: "snk-02",
-        brand: "Jordan",
-        name: "Air Jordan 4 Retro 'Black Cat'",
-        sku: "CU1110-010",
-        img: "./image/https___hypebeast.com_image_2019_12_air-jordan-4-black-cat-2020-close-look-2.avif",
-        pos: "center",
-        price: 165000,
-        status: "В наличии",
-        sizes: ["41 EU", "42 EU", "42.5 EU", "44 EU"]
-      },
-      {
-        id: "snk-03",
         brand: "New Balance",
-        name: "New Balance 9060 'Castlerock'",
-        sku: "U9060GRY",
+        name: "530 White Silver",
+        sku: "Осталось 2 пары",
         img: "./image/footwear_new-balance_9060_U90603VF.view_1_1200x1200.webp",
         pos: "center",
-        price: 89000,
-        status: "В наличии",
-        sizes: ["40 EU", "41.5 EU", "42 EU", "43 EU"]
+        price: 48000,
+        status: "Мало",
+        sizes: ["38 EU", "39 EU", "41 EU", "42 EU"]
       }
     ];
 
-    let sneakers = [...fallbackSneakers];
+    let sneakers = [];
+    let isLoadingCatalog = true;
     let activeBrand = "all";
     const selectedSizes = {};
     let cart = JSON.parse(localStorage.getItem("step_archive_cart") || "[]");
@@ -901,27 +891,35 @@
     }
 
     async function loadCatalogFromSheet() {
+      isLoadingCatalog = true;
+      renderCatalog(activeBrand);
+
       try {
-        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=catalog&t=${Date.now()}`);
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=catalog&t=${Date.now()}`, {
+          cache: "no-store"
+        });
         const data = await res.json();
-        if (!data.ok || !Array.isArray(data.items)) return;
+        if (!data.ok || !Array.isArray(data.items)) {
+          throw new Error(data.error || "Некорректный ответ таблицы");
+        }
 
         const visibleItems = data.items
           .filter(item => String(item.status || "").trim().toLowerCase() !== "скрыт")
           .map((item, idx) => mapSheetItem(item, idx));
 
-        if (visibleItems.length) {
-          sneakers = visibleItems;
-          sneakers.forEach(s => {
-            if (!selectedSizes[s.id] || !s.sizes.includes(selectedSizes[s.id])) {
-              selectedSizes[s.id] = s.sizes[0];
-            }
-          });
-          renderFilters();
-          renderCatalog(activeBrand);
-        }
+        sneakers = visibleItems;
+        sneakers.forEach(s => {
+          if (!selectedSizes[s.id] || !s.sizes.includes(selectedSizes[s.id])) {
+            selectedSizes[s.id] = s.sizes[0];
+          }
+        });
       } catch (err) {
-        console.warn("Используем резервный список товаров:", err);
+        console.warn("Ошибка загрузки из таблицы, используем резерв:", err);
+        sneakers = [...fallbackSneakers];
+      } finally {
+        isLoadingCatalog = false;
+        renderFilters();
+        renderCatalog(activeBrand);
       }
     }
 
@@ -951,6 +949,16 @@
       activeBrand = brandFilter;
       const grid = document.getElementById("catalogGrid");
       grid.innerHTML = "";
+
+      if (isLoadingCatalog) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div>Загружаем актуальный каталог из таблицы...</div>
+          </div>
+        `;
+        return;
+      }
+
       const items = brandFilter === "all"
         ? sneakers
         : sneakers.filter(s => s.brand.toLowerCase() === brandFilter.toLowerCase());
@@ -1210,7 +1218,6 @@
 
     updateCartBadge();
     renderFilters();
-    renderCatalog();
     loadCatalogFromSheet();
   </script>
 </body>
