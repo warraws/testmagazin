@@ -805,6 +805,7 @@
         name: "Nike Dunk Low Retro 'Panda'",
         sku: "DD1391-100",
         img: "./image/203136.jpg",
+        pos: "center",
         price: 68000,
         sizes: ["40 EU", "41 EU", "42 EU", "43 EU"]
       },
@@ -814,6 +815,7 @@
         name: "Air Jordan 4 Retro 'Black Cat'",
         sku: "CU1110-010",
         img: "./image/https___hypebeast.com_image_2019_12_air-jordan-4-black-cat-2020-close-look-2.avif",
+        pos: "center",
         price: 165000,
         sizes: ["41 EU", "42 EU", "42.5 EU", "44 EU"]
       },
@@ -823,6 +825,7 @@
         name: "New Balance 9060 'Castlerock'",
         sku: "U9060GRY",
         img: "./image/footwear_new-balance_9060_U90603VF.view_1_1200x1200.webp",
+        pos: "center",
         price: 89000,
         sizes: ["40 EU", "41.5 EU", "42 EU", "43 EU"]
       },
@@ -832,6 +835,7 @@
         name: "adidas Samba OG 'Core Black'",
         sku: "B75807",
         img: "./image/0txxin89uym38pts8g78xxmfl6r2stqg.jpg",
+        pos: "center 80%",
         price: 64000,
         sizes: ["39 EU", "40 EU", "41 EU", "42 EU", "43 EU"]
       },
@@ -841,6 +845,7 @@
         name: "ASICS Gel-Kayano 14 'Cream Black'",
         sku: "1201A019-108",
         img: "./image/1819273-thickbox.jpg",
+        pos: "center",
         price: 94000,
         sizes: ["41 EU", "42 EU", "43 EU", "44 EU"]
       },
@@ -850,6 +855,7 @@
         name: "Nike Air Force 1 '07 Triple Black",
         sku: "CW2288-001",
         img: "./image/9o5wwssyh7mcrgge6a4zjkv7zs02cexc.webp",
+        pos: "center",
         price: 62000,
         sizes: ["40 EU", "41 EU", "42 EU", "43 EU", "44.5 EU"]
       }
@@ -904,6 +910,7 @@
               class="card-photo"
               src="${item.img}"
               alt="${item.name}"
+              style="object-position: ${item.pos || 'center'};"
               loading="lazy"
             />
           </div>
