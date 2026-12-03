@@ -329,7 +329,7 @@
     }
 
     .card-visual {
-      height: 220px;
+      height: 225px;
       width: 100%;
       background: #f4f5f7;
       border-bottom: 1px solid var(--border);
@@ -804,9 +804,7 @@
         brand: "Nike",
         name: "Nike Dunk Low Retro 'Panda'",
         sku: "DD1391-100",
-        img: "./images/dunk-panda.jpg",
-        color: "#f3f4f6",
-        accent: "#ff4d1c",
+        img: "./image/203136.jpg",
         price: 68000,
         sizes: ["40 EU", "41 EU", "42 EU", "43 EU"]
       },
@@ -815,9 +813,7 @@
         brand: "Jordan",
         name: "Air Jordan 4 Retro 'Black Cat'",
         sku: "CU1110-010",
-        img: "./images/jordan-4-black-cat.jpg",
-        color: "#6b7280",
-        accent: "#ff4d1c",
+        img: "./image/https___hypebeast.com_image_2019_12_air-jordan-4-black-cat-2020-close-look-2.avif",
         price: 165000,
         sizes: ["41 EU", "42 EU", "42.5 EU", "44 EU"]
       },
@@ -826,9 +822,7 @@
         brand: "New Balance",
         name: "New Balance 9060 'Castlerock'",
         sku: "U9060GRY",
-        img: "./images/nb-9060-castlerock.jpg",
-        color: "#9ca3af",
-        accent: "#38bdf8",
+        img: "./image/footwear_new-balance_9060_U90603VF.view_1_1200x1200.webp",
         price: 89000,
         sizes: ["40 EU", "41.5 EU", "42 EU", "43 EU"]
       },
@@ -837,9 +831,7 @@
         brand: "adidas",
         name: "adidas Samba OG 'Core Black'",
         sku: "B75807",
-        img: "./images/samba-og-black.jpg",
-        color: "#e5e7eb",
-        accent: "#22c55e",
+        img: "./image/0txxin89uym38pts8g78xxmfl6r2stqg.jpg",
         price: 64000,
         sizes: ["39 EU", "40 EU", "41 EU", "42 EU", "43 EU"]
       },
@@ -848,9 +840,7 @@
         brand: "ASICS",
         name: "ASICS Gel-Kayano 14 'Cream Black'",
         sku: "1201A019-108",
-        img: "./images/gel-kayano-14-cream.jpg",
-        color: "#fde68a",
-        accent: "#ff4d1c",
+        img: "./image/1819273-thickbox.jpg",
         price: 94000,
         sizes: ["41 EU", "42 EU", "43 EU", "44 EU"]
       },
@@ -859,9 +849,7 @@
         brand: "Nike",
         name: "Nike Air Force 1 '07 Triple Black",
         sku: "CW2288-001",
-        img: "./images/af1-triple-black.jpg",
-        color: "#9ca3af",
-        accent: "#ff4d1c",
+        img: "./image/9o5wwssyh7mcrgge6a4zjkv7zs02cexc.webp",
         price: 62000,
         sizes: ["40 EU", "41 EU", "42 EU", "43 EU", "44.5 EU"]
       }
@@ -894,18 +882,6 @@
       window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
     }
 
-    function sneakerFallbackSvg(primary, stripe) {
-      return `
-        <svg width="210" height="120" viewBox="0 0 210 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 86C22 76 30 68 44 66L76 58L98 34C103 29 111 30 115 36L127 54C144 58 172 63 184 73C190 78 191 86 188 92H22V86Z" fill="#1D222D" stroke="${primary}" stroke-width="2.2"/>
-          <path d="M20 92H190C190 99 184 104 176 104H30C24 104 20 99 20 92Z" fill="#0F1218" stroke="${primary}" stroke-width="2"/>
-          <path d="M68 74C92 78 118 72 142 62" stroke="${stripe}" stroke-width="3.5" stroke-linecap="round"/>
-          <line x1="88" y1="45" x2="102" y2="53" stroke="${primary}" stroke-width="2" stroke-linecap="round"/>
-          <line x1="81" y1="53" x2="95" y2="61" stroke="${primary}" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      `;
-    }
-
     function renderCatalog(brandFilter = "all") {
       const grid = document.getElementById("catalogGrid");
       grid.innerHTML = "";
@@ -929,7 +905,6 @@
               src="${item.img}"
               alt="${item.name}"
               loading="lazy"
-              onerror="this.replaceWith(Object.assign(document.createElement('div'), { innerHTML: \`${sneakerFallbackSvg(item.color, item.accent).replace(/`/g, "\\`")}\` }))"
             />
           </div>
           <div class="card-body">
