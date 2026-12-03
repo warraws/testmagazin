@@ -329,35 +329,52 @@
     }
 
     .card-visual {
-      height: 210px;
-      background: linear-gradient(145deg, #161922 0%, #0d0f14 100%);
+      height: 220px;
+      width: 100%;
+      background: #f4f5f7;
       border-bottom: 1px solid var(--border);
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      overflow: hidden;
+    }
+
+    .card-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 0.28s ease;
+    }
+
+    .card:hover .card-photo {
+      transform: scale(1.04);
     }
 
     .tag-left {
       position: absolute;
       top: 12px;
       left: 12px;
+      z-index: 2;
       background: rgba(9, 10, 12, 0.85);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 0.72rem;
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 4px;
-      color: var(--muted);
+      color: #f3f4f6;
     }
 
     .tag-right {
       position: absolute;
       top: 12px;
       right: 12px;
-      background: rgba(34, 197, 94, 0.14);
-      color: var(--success);
+      z-index: 2;
+      background: rgba(9, 10, 12, 0.85);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.35);
       font-size: 0.72rem;
       font-weight: 700;
       padding: 4px 8px;
@@ -787,6 +804,7 @@
         brand: "Nike",
         name: "Nike Dunk Low Retro 'Panda'",
         sku: "DD1391-100",
+        img: "./images/dunk-panda.jpg",
         color: "#f3f4f6",
         accent: "#ff4d1c",
         price: 68000,
@@ -797,6 +815,7 @@
         brand: "Jordan",
         name: "Air Jordan 4 Retro 'Black Cat'",
         sku: "CU1110-010",
+        img: "./images/jordan-4-black-cat.jpg",
         color: "#6b7280",
         accent: "#ff4d1c",
         price: 165000,
@@ -807,6 +826,7 @@
         brand: "New Balance",
         name: "New Balance 9060 'Castlerock'",
         sku: "U9060GRY",
+        img: "./images/nb-9060-castlerock.jpg",
         color: "#9ca3af",
         accent: "#38bdf8",
         price: 89000,
@@ -817,6 +837,7 @@
         brand: "adidas",
         name: "adidas Samba OG 'Core Black'",
         sku: "B75807",
+        img: "./images/samba-og-black.jpg",
         color: "#e5e7eb",
         accent: "#22c55e",
         price: 64000,
@@ -827,6 +848,7 @@
         brand: "ASICS",
         name: "ASICS Gel-Kayano 14 'Cream Black'",
         sku: "1201A019-108",
+        img: "./images/gel-kayano-14-cream.jpg",
         color: "#fde68a",
         accent: "#ff4d1c",
         price: 94000,
@@ -837,6 +859,7 @@
         brand: "Nike",
         name: "Nike Air Force 1 '07 Triple Black",
         sku: "CW2288-001",
+        img: "./images/af1-triple-black.jpg",
         color: "#9ca3af",
         accent: "#ff4d1c",
         price: 62000,
@@ -871,7 +894,7 @@
       window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
     }
 
-    function sneakerSvg(primary, stripe) {
+    function sneakerFallbackSvg(primary, stripe) {
       return `
         <svg width="210" height="120" viewBox="0 0 210 120" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M22 86C22 76 30 68 44 66L76 58L98 34C103 29 111 30 115 36L127 54C144 58 172 63 184 73C190 78 191 86 188 92H22V86Z" fill="#1D222D" stroke="${primary}" stroke-width="2.2"/>
@@ -901,7 +924,13 @@
           <div class="card-visual">
             <span class="tag-left">${item.sku}</span>
             <span class="tag-right">В наличии</span>
-            ${sneakerSvg(item.color, item.accent)}
+            <img
+              class="card-photo"
+              src="${item.img}"
+              alt="${item.name}"
+              loading="lazy"
+              onerror="this.replaceWith(Object.assign(document.createElement('div'), { innerHTML: \`${sneakerFallbackSvg(item.color, item.accent).replace(/`/g, "\\`")}\` }))"
+            />
           </div>
           <div class="card-body">
             <div class="card-brand">${item.brand}</div>
